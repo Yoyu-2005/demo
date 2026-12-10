@@ -1,0 +1,52 @@
+# ClaimClear policy-as-code. Bump `version` whenever a rule changes; every decision records it.
+version: "2026.1"
+
+deductible_default_paise: 200000
+deductible_clause: "3.1 Compulsory deductible"
+zero_dep_clause: "4.6 Zero-depreciation add-on - no depreciation deducted"
+theft_clause: "6.1 Total loss by theft - Insured Declared Value less deductible"
+
+depreciation:
+  PLASTIC: { rate_percent: 50, clause: "4.2 Depreciation - plastic parts" }
+  RUBBER: { rate_percent: 50, clause: "4.2 Depreciation - rubber parts" }
+  NYLON: { rate_percent: 50, clause: "4.2 Depreciation - nylon parts" }
+  FIBREGLASS: { rate_percent: 30, clause: "4.3 Depreciation - fibreglass parts" }
+  GLASS: { rate_percent: 0, clause: "4.4 Glass parts - no depreciation" }
+  LABOUR: { rate_percent: 0, clause: "4.5 Labour charges - no depreciation" }
+  METAL:
+    clause: "4.1 Depreciation - metal parts by vehicle age"
+    # A bracket applies while vehicle age at the incident is at most max_months.
+    age_brackets:
+      - { max_months: 6, rate_percent: 0 }
+      - { max_months: 12, rate_percent: 5 }
+      - { max_months: 24, rate_percent: 10 }
+      - { max_months: 36, rate_percent: 15 }
+      - { max_months: 48, rate_percent: 25 }
+      - { max_months: 60, rate_percent: 35 }
+      - { max_months: null, rate_percent: 40 }
+
+required_documents:
+  ACCIDENT: [REPAIR_INVOICE, DRIVING_LICENCE]
+  NATURAL_CALAMITY: [REPAIR_INVOICE, DRIVING_LICENCE]
+  THEFT: [FIR, RC, DRIVING_LICENCE]
+
+# An FIR is also needed for accident / calamity claims above this amount.
+fir_required_above_paise: 10000000
+fir_threshold_claim_types: [ACCIDENT, NATURAL_CALAMITY]
+
+hard_rules:
+  POLICY_INACTIVE:
+    clause: "2.1 Period of insurance"
+    message: "The incident date is outside your policy period."
+  INCIDENT_IN_FUTURE:
+    clause: "2.2 Date of loss"
+    message: "The incident date is in the future."
+  EXCLUDED_CAUSE:
+    clause: "7.1 General exclusions"
+    message: "This cause of loss is excluded from your policy."
+
+excluded_causes: [DRUNK_DRIVING, NO_VALID_LICENCE, COMMERCIAL_USE, RACING]
+
+auto_approval:
+  max_payable_paise: 5000000
+  risk_score_below: 20

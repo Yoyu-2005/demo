@@ -12,3 +12,11 @@ Key engineering decisions for ClaimClear, with the alternatives considered.
 | 6 | Unhandled exceptions are converted to 500 inside the request middleware | `app.exception_handler(Exception)` | Starlette runs that handler outside CORS and the request-id middleware, so the browser could not read the error |
 | 7 | Makefile supports Windows (`mingw32-make`) and Unix; `make dev` is a small Python launcher | Shell backgrounding with `&` | `&` does not work under `cmd.exe` |
 | 8 | `JWT_SECRET` must be at least 16 characters, with a startup warning below 32 | Hard 32-character minimum | A short local placeholder should not block development; production should use the random value `make install` generates |
+| 9 | Money is integer paise (`BigInteger`), rounded half-up per line with integer arithmetic | `float`, `Decimal` | Exact, identical on SQLite and Postgres |
+| 10 | The rules engine is a pure function over plain dataclasses; rules live in versioned YAML | Engine reading ORM objects or the database | Dry runs, counterfactuals and exact tests are just function calls |
+| 11 | Payable is also capped at the claimed amount | Follow `min(IDV, ...)` only | When a customer declares less than the line total, we must not pay more than was claimed. No effect otherwise |
+| 12 | Another customer's resource returns 404, not 403 | 403 | Does not confirm that an id exists (AGENTS.md §13) |
+| 13 | Synchronous SQLAlchemy | Async SQLAlchemy | Simpler; FastAPI runs sync endpoints in a thread pool; AI work is off the request path anyway |
+| 14 | Enums stored as strings, timestamps as naive UTC through a `UTCDateTime` type, generic `JSON` columns | Native database enums and timestamptz | The same schema and behaviour on SQLite and Postgres |
+| 15 | Business dates use India Standard Time | UTC dates | Otherwise an incident "today" looks like the future for the first 5.5 hours of the day |
+| 16 | Integer primary keys, human claim numbers `CLM-<year>-<id>` | UUIDs, a separate counter table | No race on numbering; enumeration is blocked by ownership checks |
