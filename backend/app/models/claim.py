@@ -52,9 +52,7 @@ class Claim(Base):
     policy: Mapped[Policy] = relationship()
     user: Mapped[User] = relationship(foreign_keys=[user_id])
     assigned_adjuster: Mapped[User | None] = relationship(foreign_keys=[assigned_adjuster_id])
-    line_items: Mapped[list["ClaimLineItem"]] = relationship(
-        cascade="all, delete-orphan", order_by="ClaimLineItem.id"
-    )
+    line_items: Mapped[list["ClaimLineItem"]] = relationship(cascade="all, delete-orphan", order_by="ClaimLineItem.id")
     documents: Mapped[list[Document]] = relationship(order_by=Document.id)
     # Append-only: no delete cascade on purpose.
     events: Mapped[list[ClaimEvent]] = relationship(order_by=ClaimEvent.id)

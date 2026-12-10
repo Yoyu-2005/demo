@@ -19,6 +19,4 @@ def login(db: Session, email: str, password: str) -> TokenResponse:
     valid = verify_password(password, user.password_hash if user else _dummy_hash())
     if user is None or not valid:
         raise UnauthorizedError("Incorrect email or password.", code="INVALID_CREDENTIALS")
-    return TokenResponse(
-        access_token=create_access_token(user.id, user.role), user=UserOut.model_validate(user)
-    )
+    return TokenResponse(access_token=create_access_token(user.id, user.role), user=UserOut.model_validate(user))

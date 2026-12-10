@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.models import Policy, User
 from app.schemas.estimate import EstimateRequest, EstimateResponse
-from app.services import policies
+from app.services import counterfactuals, policies
 from app.services.rules_engine.engine import ClaimInput, LineInput, PolicyInput, evaluate
 
 
@@ -26,10 +26,10 @@ def estimate(db: Session, user: User, request: EstimateRequest) -> EstimateRespo
         type=request.type.value,
         cause=request.cause.value,
         incident_date=request.incident_date,
-        lines=tuple(
-            LineInput(item.description, item.category.value, item.amount_paise) for item in request.line_items
-        ),
+        lines=tuple(LineInput(item.description, item.category.value, item.amount_paise) for item in request.line_items),
         claimed_paise=request.claimed_paise,
     )
-    decision = evaluate(policy_input(policy), claim, documents_present=(), today=clock.today())
-    return EstimateResponse(decision=decision.to_dict(), counterfactuals=[])
+    inputs, today = policy_input(policy), clock.today()
+    decision = evaluate(inputs, claim, documents_present=(), today=today)
+    changes = counterfactuals.generate(inputs, claim, set(), today, decision)
+    return EstimateResponse(decision=decision.to_dict(), counterfactuals=changes)

@@ -47,9 +47,7 @@ def test_create_update_submit_and_timeline(client, login, seeded):
     empty = client.post(f"{url}/submit", headers=headers)
     assert empty.status_code == 422 and empty.json()["error"]["code"] == "NOTHING_TO_CLAIM"
 
-    patched = client.patch(
-        url, json={"line_items": claim_payload(seeded)["line_items"]}, headers=headers
-    ).json()
+    patched = client.patch(url, json={"line_items": claim_payload(seeded)["line_items"]}, headers=headers).json()
     assert patched["claimed_paise"] == 8_500_000
     assert patched["version"] > claim["version"]
 
@@ -57,7 +55,13 @@ def test_create_update_submit_and_timeline(client, login, seeded):
     assert submitted.status_code == 200, submitted.text
 
     events = client.get(f"{url}/events", headers=headers).json()
-    assert [e["to_status"] for e in events][:2] == ["DRAFT", "SUBMITTED"]
+    assert [e["to_status"] for e in events] == ["DRAFT", "SUBMITTED", "AI_PROCESSING", "NEEDS_INFO"]
+
+    for doc_type in ("REPAIR_INVOICE", "DRIVING_LICENCE"):
+        files = {"file": ("scan.pdf", b"%PDF-1.4 " + doc_type.encode(), "application/pdf")}
+        assert client.post(f"{url}/documents", data={"doc_type": doc_type}, files=files, headers=headers).is_success
+    assert client.post(f"{url}/submit", headers=headers).status_code == 200
+    assert client.get(url, headers=headers).json()["status"] == "UNDER_REVIEW"
 
     again = client.post(f"{url}/submit", headers=headers)
     assert again.status_code == 409 and again.json()["error"]["code"] == "INVALID_TRANSITION"

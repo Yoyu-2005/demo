@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, claims, estimate, health, policies
+from app.api.v1 import adjuster, analytics, auth, claims, documents, estimate, health, policies
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
 
     api = APIRouter(prefix=API_PREFIX)
-    for module in (health, auth, policies, estimate, claims):
+    for module in (health, auth, policies, estimate, claims, documents, adjuster, analytics):
         api.include_router(module.router)
     app.include_router(api)
     return app

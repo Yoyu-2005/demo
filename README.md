@@ -8,9 +8,14 @@ Needs Python 3.12+, Node 22+ and GNU make (on Windows, `mingw32-make`).
 
 ```sh
 make install   # virtualenv, dependencies, .env
-make seed      # demo data
+make seed      # demo data + sample PDFs in backend/sample_docs/
 make dev       # API on :8000 (docs at /docs), web on :5173
 ```
+
+## Try the AI pipeline
+
+As Priya, create a claim on policy CC-MC-100001 with an incident date 5 days ago, upload
+`invoice_clean.pdf` and `dl_sample.pdf` and submit. The default `LLM_PROVIDER=mock` needs no network.
 
 ## Checks
 

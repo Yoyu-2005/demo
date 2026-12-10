@@ -106,9 +106,7 @@ def _hard_rule_failures(
     return [RuleFailure(code, rules[code]["message"], rules[code]["clause"]) for code in codes]
 
 
-def _assess_line(
-    line: LineInput, policy: PolicyInput, incident_date: date, config: dict[str, Any]
-) -> LineResult:
+def _assess_line(line: LineInput, policy: PolicyInput, incident_date: date, config: dict[str, Any]) -> LineResult:
     if ZERO_DEP in policy.addons:
         percent, clause = 0, config["zero_dep_clause"]
     else:
@@ -133,9 +131,7 @@ def evaluate(
 ) -> Decision:
     config = config or load_config()
     is_theft = claim_input.type == "THEFT"
-    deductible = (
-        config["deductible_default_paise"] if policy.deductible_paise is None else policy.deductible_paise
-    )
+    deductible = config["deductible_default_paise"] if policy.deductible_paise is None else policy.deductible_paise
     lines = (
         []
         if is_theft

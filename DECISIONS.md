@@ -20,3 +20,14 @@ Key engineering decisions for ClaimClear, with the alternatives considered.
 | 14 | Enums stored as strings, timestamps as naive UTC through a `UTCDateTime` type, generic `JSON` columns | Native database enums and timestamptz | The same schema and behaviour on SQLite and Postgres |
 | 15 | Business dates use India Standard Time | UTC dates | Otherwise an incident "today" looks like the future for the first 5.5 hours of the day |
 | 16 | Integer primary keys, human claim numbers `CLM-<year>-<id>` | UUIDs, a separate counter table | No race on numbering; enumeration is blocked by ownership checks |
+| 17 | `APPROVE` pays the full claimed amount; `PARTIAL` needs an explicit amount | `APPROVE` accepts the engine amount | `APPROVED` must mean claimed = paid; accepting the engine figure is a `PARTIAL` with that amount |
+| 18 | "AI overridden" = a different decision type, or a partial amount other than the engine payable | Compare the decision type only | Changing the money is a real disagreement |
+| 19 | The AI recommendation is derived by code from the engine outcome; risk and check results only shape the reason | Ask the LLM | The LLM never decides money or status |
+| 20 | Auto-approval also requires payable > 0, successful extraction and no earlier adjuster request | Only the §9 conditions | Stricter, never looser: a person should see anything unusual |
+| 21 | A single missing-document counterfactual is shown only when that one upload completes the file | Show one per missing document | §8: keep only single changes that alter the result |
+| 22 | The mock provider recognises sample PDFs through a generated manifest keyed by SHA-256; sample dates are relative to the day of generation | Hard-coded hashes and fixed dates | Demo documents stay plausible on any day and across reportlab versions |
+| 23 | Seeded claims run through the real rules, checks, routing and adjuster code with backdated timestamps, each with unique PDFs | Insert finished rows | Seed data cannot contradict the engine and never trips the duplicate-document signal |
+| 24 | Cached explanations and summaries are written without bumping `claims.version` | Ordinary ORM update | Reading a claim must not make the adjuster's decision look stale |
+| 25 | Explanation guardrail also rejects amounts written in words (lakh, thousand, Hindi and Kannada equivalents) | Check only numerals | Words cannot be verified against the data |
+| 26 | `GEMINI_MODEL` default stays `gemini-2.5-flash` as specified, although Google now returns 404 for it on new API keys. Smoke-tested with `gemini-3.5-flash-lite` | Change the default silently | AGENTS.md fixes the default; set `GEMINI_MODEL` in `.env` to use Gemini |
+| 27 | An adjuster's reason and request message are shown to the customer on the timeline | A separate internal note | The customer needs to know why; the UI must say the text is customer-visible |

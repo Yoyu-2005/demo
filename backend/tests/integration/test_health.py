@@ -12,9 +12,7 @@ def test_health_ok(client: TestClient):
 
 
 def test_request_id_is_echoed_and_sanitised(client: TestClient):
-    assert (
-        client.get("/api/v1/health", headers={"X-Request-ID": "abc-123"}).headers["X-Request-ID"] == "abc-123"
-    )
+    assert client.get("/api/v1/health", headers={"X-Request-ID": "abc-123"}).headers["X-Request-ID"] == "abc-123"
     bad = client.get("/api/v1/health", headers={"X-Request-ID": "x" * 200}).headers["X-Request-ID"]
     assert bad != "x" * 200
 

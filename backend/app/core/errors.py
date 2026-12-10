@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -64,9 +65,7 @@ class UnsupportedMediaError(AppError):
     message = "Only PDF, JPEG and PNG files are accepted."
 
 
-def error_response(
-    status_code: int, code: str, message: str, details: dict[str, Any] | None = None
-) -> JSONResponse:
+def error_response(status_code: int, code: str, message: str, details: dict[str, Any] | None = None) -> JSONResponse:
     headers = {"WWW-Authenticate": "Bearer"} if status_code == 401 else None
     body = {"error": {"code": code, "message": message, "details": details or {}}}
     return JSONResponse(body, status_code=status_code, headers=headers)
@@ -82,12 +81,14 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:
         # Never echo submitted values back: they may contain passwords.
-        errors = [
-            {"field": ".".join(str(part) for part in err["loc"]), "message": err["msg"]}
-            for err in exc.errors()
-        ]
+        errors = [{"field": ".".join(str(part) for part in err["loc"]), "message": err["msg"]} for err in exc.errors()]
         message = "Please check the highlighted fields."
         return error_response(422, "VALIDATION_ERROR", message, {"errors": errors})
+
+    @app.exception_handler(StaleDataError)
+    async def handle_stale(_: Request, __: StaleDataError) -> JSONResponse:
+        # Two writers raced on claims.version; the loser reloads.
+        return error_response(409, "STALE_VERSION", "This claim was updated by someone else. Reload and try again.")
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http(_: Request, exc: StarletteHTTPException) -> JSONResponse:

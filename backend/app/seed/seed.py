@@ -10,6 +10,8 @@ from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import Policy, User
 from app.repositories import users as user_repo
+from app.seed import sample_docs
+from app.seed.claims import seed_claims
 from app.services.rules_engine.depreciation import add_months
 
 DEMO_PASSWORD = "Demo@1234"  # public demo credentials, listed in AGENTS.md §16
@@ -75,16 +77,20 @@ def seed_policies(db: Session, users: dict[str, User], today: date) -> dict[str,
     return result
 
 
-def seed(db: Session) -> None:
+def seed(db: Session) -> int:
+    """Create whatever demo data is missing and return the number of claims added."""
     users = seed_users(db)
-    seed_policies(db, users, clock.today())
+    policies = seed_policies(db, users, clock.today())
     db.commit()
+    return seed_claims(db, users, policies)
 
 
 def main() -> None:
+    folder = sample_docs.generate()
     with SessionLocal() as db:
-        seed(db)
-    print(f"Seeded {len(USERS)} users and {len(POLICIES)} policies. Demo password: {DEMO_PASSWORD}")
+        added = seed(db)
+    print(f"Users: {len(USERS)}, policies: {len(POLICIES)}, new claims: {added}. Password: {DEMO_PASSWORD}")
+    print(f"Sample documents for the live demo: {folder.resolve()}")
 
 
 if __name__ == "__main__":

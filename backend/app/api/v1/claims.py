@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_customer
@@ -18,7 +18,8 @@ from app.schemas.claim import (
     EventOut,
 )
 from app.schemas.common import Page, PageParams
-from app.services import claims
+from app.schemas.explanation import ExplanationOut
+from app.services import claims, explanation, processing
 
 router = APIRouter(prefix="/claims", tags=["claims"])
 
@@ -36,8 +37,15 @@ def update_claim(
 
 
 @router.post("/{claim_id}/submit", response_model=ClaimCustomerView)
-def submit_claim(claim_id: int, user: User = Depends(require_customer), db: Session = Depends(get_db)):
-    return claims.view(db, claims.submit(db, user, claim_id), user)
+def submit_claim(
+    claim_id: int,
+    background: BackgroundTasks,
+    user: User = Depends(require_customer),
+    db: Session = Depends(get_db),
+):
+    claim = claims.submit(db, user, claim_id)
+    background.add_task(processing.process_claim, claim.id)
+    return claims.view(db, claim, user)
 
 
 @router.get("", response_model=Page[AdjusterClaimListItem] | Page[ClaimListItem])
@@ -63,3 +71,13 @@ def get_claim(claim_id: int, user: User = Depends(get_current_user), db: Session
 @router.get("/{claim_id}/events", response_model=list[EventOut])
 def claim_events(claim_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return claims.events(db, user, claim_id)
+
+
+@router.get("/{claim_id}/explanation", response_model=ExplanationOut)
+def claim_explanation(
+    claim_id: int,
+    lang: Literal["en", "hi", "kn"] = "en",
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return explanation.explain(db, user, claim_id, lang)

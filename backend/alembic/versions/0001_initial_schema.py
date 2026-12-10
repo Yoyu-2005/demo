@@ -91,9 +91,7 @@ def upgrade() -> None:
         sa.UniqueConstraint("claim_number", name=op.f("uq_claims_claim_number")),
     )
     with op.batch_alter_table("claims", schema=None) as batch_op:
-        batch_op.create_index(
-            batch_op.f("ix_claims_assigned_adjuster_id"), ["assigned_adjuster_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_claims_assigned_adjuster_id"), ["assigned_adjuster_id"], unique=False)
         batch_op.create_index(batch_op.f("ix_claims_created_at"), ["created_at"], unique=False)
         batch_op.create_index(batch_op.f("ix_claims_policy_id"), ["policy_id"], unique=False)
         batch_op.create_index(batch_op.f("ix_claims_risk_score"), ["risk_score"], unique=False)
@@ -125,9 +123,7 @@ def upgrade() -> None:
         sa.Column("category", sa.String(length=20), nullable=False),
         sa.Column("amount_paise", sa.BigInteger(), nullable=False),
         sa.Column("source", sa.String(length=10), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["claim_id"], ["claims.id"], name=op.f("fk_claim_line_items_claim_id_claims")
-        ),
+        sa.ForeignKeyConstraint(["claim_id"], ["claims.id"], name=op.f("fk_claim_line_items_claim_id_claims")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_claim_line_items")),
     )
     with op.batch_alter_table("claim_line_items", schema=None) as batch_op:

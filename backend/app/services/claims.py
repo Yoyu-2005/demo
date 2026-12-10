@@ -71,9 +71,7 @@ def documents_present(claim: Claim) -> set[str]:
 
 
 def run_rules(claim: Claim) -> Decision:
-    decision = evaluate(
-        policy_input(claim.policy), engine_input(claim), documents_present(claim), today=clock.today()
-    )
+    decision = evaluate(policy_input(claim.policy), engine_input(claim), documents_present(claim), today=clock.today())
     claim.decision = decision.to_dict()
     claim.payable_paise = decision.payable_paise
     claim.rules_version = decision.rules_version
@@ -135,6 +133,7 @@ def update(db: Session, user: User, claim_id: int, data: ClaimUpdate) -> Claim:
 
 
 def submit(db: Session, user: User, claim_id: int) -> Claim:
+    """Moves the claim to SUBMITTED. The router then schedules the processing pipeline."""
     claim = get_visible(db, user, claim_id)
     has_amount = (
         claim.type == ClaimType.THEFT
@@ -152,8 +151,6 @@ def submit(db: Session, user: User, claim_id: int) -> Claim:
         note="We've received your claim.",
     )  # fmt: skip
     claim.intimation_date = claim.intimation_date or clock.today()
-    run_rules(claim)
-    claim.counterfactuals = []
     db.commit()
     return claim
 
