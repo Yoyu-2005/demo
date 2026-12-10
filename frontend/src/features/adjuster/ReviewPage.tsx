@@ -38,7 +38,7 @@ function DocumentPane({ claim }: { claim: ClaimAdjusterView }) {
   return (
     <Section title="Documents">
       <Tabs defaultValue={String((flagged ?? documents[0]).id)}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overflow-y-hidden pb-1">
           <TabsList aria-label="Documents">
             {documents.map((document) => {
               const issues = Object.keys(mismatchesFor(claim.consistency, document.id)).length
@@ -164,6 +164,14 @@ export function ReviewPage() {
         actions={
           <>
             {claim.status === 'UNDER_REVIEW' && <SlaCountdown due={claim.sla_due_at} />}
+            {claim.status === 'UNDER_REVIEW' && (
+              <Button
+                variant="outline"
+                onClick={() => document.getElementById('decision')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                Go to decision
+              </Button>
+            )}
             <Button variant="ghost" asChild>
               <Link to="/adjuster">
                 <ArrowLeft aria-hidden="true" /> Queue
@@ -207,7 +215,9 @@ export function ReviewPage() {
               <p className="text-sm text-muted-foreground">No recommendation for this claim.</p>
             )}
           </Section>
-          <DecisionPanel key={claim.version} claim={claim} onReload={() => void query.refetch()} />
+          <div id="decision">
+            <DecisionPanel key={claim.version} claim={claim} onReload={() => void query.refetch()} />
+          </div>
         </div>
       </div>
     </>

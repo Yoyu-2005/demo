@@ -28,7 +28,7 @@ function Slot({ claimId, type, document }: { claimId: number; type: DocType; doc
         </div>
       )}
       <FileDropzone
-        label={document ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+        label={document ? `Replace ${label}` : `Upload ${label}`}
         busy={upload.isPending}
         onFile={(file) =>
           upload.mutate({ docType: type, file }, { onSuccess: () => toast.success(`${label} uploaded`) })

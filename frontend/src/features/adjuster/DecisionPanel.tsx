@@ -41,7 +41,9 @@ const MODES: Record<DecisionMode, string> = {
 const SETTLEABLE = ['APPROVED', 'PARTIALLY_APPROVED', 'AUTO_APPROVED']
 
 function Form({ claim, onError }: { claim: ClaimAdjusterView; onError: (error: unknown) => void }) {
-  const [mode, setMode] = useState<DecisionMode>('APPROVE')
+  const recommendation = claim.ai_recommendation?.recommendation
+  // Start on what the AI suggests, so an override is always a deliberate choice.
+  const [mode, setMode] = useState<DecisionMode>((recommendation as DecisionMode | undefined) ?? 'APPROVE')
   const [documents, setDocuments] = useState<DocType[]>([])
   const [documentError, setDocumentError] = useState('')
   const [confirmReject, setConfirmReject] = useState<DecisionValues | null>(null)
@@ -60,8 +62,12 @@ function Form({ claim, onError }: { claim: ClaimAdjusterView; onError: (error: u
     defaultValues: { reason: '', amount: String(enginePayable / 100) },
   })
   const amount = useWatch({ control, name: 'amount' })
-  const recommendation = claim.ai_recommendation?.recommendation
-  const overriding = mode !== 'INFO' && !!recommendation && recommendation !== mode
+  const partial = Math.round(Number(amount) * 100)
+  // Mirrors the server: another decision type, or a different partial amount, is an override.
+  const overriding =
+    mode !== 'INFO' &&
+    !!recommendation &&
+    (recommendation !== mode || (mode === 'PARTIAL' && partial > 0 && partial !== enginePayable))
   const pending = decide.isPending || requestInfo.isPending
 
   const send = (values: DecisionValues) =>
@@ -87,9 +93,9 @@ function Form({ claim, onError }: { claim: ClaimAdjusterView; onError: (error: u
     send(values)
   })
 
-  const partial = Math.round(Number(amount) * 100)
   const action = {
-    APPROVE: `Approve ${formatINR(enginePayable)}`,
+    // APPROVE pays the claim in full (DECISIONS.md #17).
+    APPROVE: `Approve ${formatINR(claim.claimed_paise)}`,
     PARTIAL: partial > 0 ? `Approve ${formatINR(partial)}` : 'Approve part',
     REJECT: 'Reject claim',
     INFO: 'Send request',
@@ -112,11 +118,12 @@ function Form({ claim, onError }: { claim: ClaimAdjusterView; onError: (error: u
           ))}
         </TabsList>
       </Tabs>
+      {mode === 'APPROVE' && <p className="text-sm text-muted-foreground">Pays the full claimed amount.</p>}
       {mode === 'PARTIAL' && (
         <Field
           id="amount"
           label="Approved amount (₹)"
-          hint={`Claimed ${formatINR(claim.claimed_paise)}`}
+          hint={`Rules engine: ${formatINR(enginePayable)} · claimed ${formatINR(claim.claimed_paise)}`}
           error={errors.amount?.message}
         >
           <Input id="amount" inputMode="decimal" {...fieldAria('amount', errors.amount?.message)} {...register('amount')} />

@@ -183,7 +183,8 @@ function Detail({ claim }: { claim: ClaimCustomerView }) {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
-          {claim.decision_reason && (
+          {/* A request for information already shows its message in the action panel. */}
+          {claim.decision_reason && claim.status !== 'NEEDS_INFO' && (
             <Section title="Note from your claims adjuster">
               <p className="text-sm">{claim.decision_reason}</p>
             </Section>

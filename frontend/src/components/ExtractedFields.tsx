@@ -1,9 +1,9 @@
 import { Sparkles } from 'lucide-react'
 
-import type { DocumentOut, LineItemIn } from '@/api/types'
+import type { DocType, DocumentOut, LineItemIn } from '@/api/types'
 import { extractedOf } from '@/lib/documents'
 import { formatDate, formatINR } from '@/lib/format'
-import { humanize } from '@/lib/labels'
+import { DOC_SHORT, humanize } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 function show(key: string, value: unknown) {
@@ -35,7 +35,7 @@ export function ExtractedFields({
   if (document.extraction_status === 'PENDING') {
     return (
       <p className="animate-pulse text-sm text-info" role="status">
-        Reading your {humanize(document.doc_type).toLowerCase()}…
+        Reading your {DOC_SHORT[document.doc_type as DocType] ?? 'document'}…
       </p>
     )
   }

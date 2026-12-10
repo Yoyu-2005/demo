@@ -55,8 +55,9 @@ describe('DecisionPanel validation', () => {
 
   it('warns when the decision overrides the AI recommendation', async () => {
     const { user } = setup()
-    expect(screen.getByText(/recorded as an override/)).toBeInTheDocument()
-    await user.click(screen.getByRole('tab', { name: 'Partial' }))
     expect(screen.queryByText(/recorded as an override/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Approve' }))
+    expect(screen.getByRole('button', { name: 'Approve ₹70,000' })).toBeInTheDocument()
+    expect(screen.getByText(/recorded as an override/)).toBeInTheDocument()
   })
 })

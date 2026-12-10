@@ -28,5 +28,5 @@ export function DocumentViewer({ document }: { document: DocumentOut }) {
   if (document.mime_type.startsWith('image/')) {
     return <img src={url} alt={document.original_filename} className="w-full rounded-lg border" />
   }
-  return <iframe src={url} title={document.original_filename} className="h-[28rem] w-full rounded-lg border" />
+  return <iframe src={`${url}#toolbar=0&view=FitH`} title={document.original_filename} className="h-[28rem] w-full rounded-lg border" />
 }

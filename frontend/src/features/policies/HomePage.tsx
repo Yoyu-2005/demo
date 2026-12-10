@@ -120,7 +120,7 @@ function Claims() {
           setPage(1)
         }}
       >
-        <div className="overflow-x-auto pb-1">
+        <div className="overflow-x-auto overflow-y-hidden pb-1">
           <TabsList aria-label="Filter claims by status">
             {TABS.map((tab) => (
               <TabsTrigger key={tab} value={tab}>

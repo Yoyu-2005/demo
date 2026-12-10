@@ -48,6 +48,14 @@ export const DOC_LABELS: Record<DocType, string> = {
   RC: 'Registration certificate (RC)',
 }
 
+/** For mid-sentence use, where lower-casing would mangle "FIR" and "RC". */
+export const DOC_SHORT: Record<DocType, string> = {
+  REPAIR_INVOICE: 'repair invoice',
+  DRIVING_LICENCE: 'driving licence',
+  FIR: 'FIR',
+  RC: 'RC',
+}
+
 export const docLabel = (type: string) => DOC_LABELS[type as DocType] ?? humanize(type)
 
 export const CATEGORIES: PartCategory[] = ['PLASTIC', 'RUBBER', 'NYLON', 'FIBREGLASS', 'GLASS', 'METAL', 'LABOUR']

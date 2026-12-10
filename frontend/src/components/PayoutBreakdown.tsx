@@ -21,6 +21,11 @@ const cell =
 export function PayoutBreakdown({ decision }: { decision: Decision }) {
   const items = decision.lines.reduce((sum, line) => sum + line.amount_paise, 0)
   const depreciation = decision.lines.reduce((sum, line) => sum + line.deduction_paise, 0)
+  // The engine never pays more than was claimed (or the insured value); say so when that bites.
+  const capped =
+    decision.lines.length > 0 &&
+    decision.payable_paise > 0 &&
+    decision.payable_paise < items - depreciation - decision.deductible_paise
 
   return (
     <div className="space-y-4">
@@ -78,7 +83,7 @@ export function PayoutBreakdown({ decision }: { decision: Decision }) {
             <Total label="Less depreciation" paise={depreciation} />
           </>
         )}
-        <Total label="Claimed" paise={decision.claimed_paise} />
+        {decision.lines.length === 0 && <Total label="Claimed" paise={decision.claimed_paise} />}
         <Total
           label={
             <>
@@ -89,6 +94,11 @@ export function PayoutBreakdown({ decision }: { decision: Decision }) {
           paise={decision.deductible_paise}
         />
         <Total label="Payable" paise={decision.payable_paise} strong />
+        {capped && (
+          <p className="text-xs text-muted-foreground">
+            Limited to the amount claimed or the insured value of the car, whichever is lower.
+          </p>
+        )}
       </dl>
     </div>
   )

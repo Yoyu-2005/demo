@@ -1,4 +1,6 @@
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
+// Accepts the server origin with or without the `/api/v1` prefix.
+const BASE: string = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+export const API_URL = `${BASE.replace(/\/+$/, '').replace(/\/api\/v1$/, '')}/api/v1`
 
 const TOKEN_KEY = 'claimclear.token'
 
