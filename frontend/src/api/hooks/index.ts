@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
 import { api } from '../client'
 import type {
@@ -99,11 +100,16 @@ export function useEstimate(request: EstimateRequest | null) {
 }
 
 /** Writes the returned claim to the cache and refreshes everything derived from it. */
-function useClaimMutation<TInput, TClaim extends ClaimCustomerView>(mutationFn: (input: TInput) => Promise<TClaim>) {
+function useClaimMutation<TInput, TClaim extends ClaimCustomerView>(
+  mutationFn: (input: TInput) => Promise<TClaim>,
+  // Shown from here so it survives the calling component unmounting.
+  success?: string,
+) {
   const client = useQueryClient()
   return useMutation({
     mutationFn,
     onSuccess: (claim) => {
+      if (success) toast.success(success)
       client.setQueryData(['claim', claim.id], claim)
       void client.invalidateQueries({ queryKey: ['claims'] })
       void client.invalidateQueries({ queryKey: ['events', claim.id] })
@@ -121,7 +127,10 @@ export function useUpdateClaim(id: number) {
 }
 
 export function useSubmitClaim(id: number) {
-  return useClaimMutation(() => api.post<ClaimCustomerView>(`/claims/${id}/submit`))
+  return useClaimMutation(
+    () => api.post<ClaimCustomerView>(`/claims/${id}/submit`),
+    "We've received your claim",
+  )
 }
 
 export function useUploadDocument(claimId: number) {
